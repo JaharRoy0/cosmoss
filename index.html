@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
   <meta name="theme-color" content="#0e1117" />
   <title>Cosmoss — Movie Downloader</title>
   <style>
@@ -17,6 +18,38 @@
       height: 100%;
       overflow: hidden;
       background: #0e1117;
+      color-scheme: dark;
+    }
+    #splash {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      background: #0e1117;
+      color: #94a3b8;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 0.9rem;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+    #splash.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .spinner {
+      width: 34px;
+      height: 34px;
+      border: 3px solid rgba(255, 255, 255, 0.12);
+      border-top-color: #ff4b4b;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
     }
     iframe {
       position: fixed;
@@ -29,17 +62,53 @@
       outline: none !important;
       box-shadow: none !important;
       background: #0e1117;
+      /* Keep rendered behind #splash (do not use display:none, which pauses iframe rendering) */
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+    iframe.ready {
+      opacity: 1;
+      pointer-events: auto;
     }
   </style>
 </head>
 <body>
+  <div id="splash">
+    <div class="spinner"></div>
+    <span>Loading Cosmoss...</span>
+  </div>
+
   <iframe
-    src="https://moviesdownloader-by-jahar.streamlit.app/?embed=true&embed_options=dark_theme"
+    id="app-frame"
+    src="https://moviesdownloader-by-jahar.streamlit.app/?embed=true&embed_options=dark_theme&embed_options=hide_loading_screen"
     frameborder="0"
     marginwidth="0"
     marginheight="0"
     allow="clipboard-write"
     allowfullscreen
   ></iframe>
+
+  <script>
+    const REVEAL_DELAY_MS = 3500; // Covers Blink 1 (outer shell) + Blink 2 (inner spinner)
+    const MAX_WAIT_MS = 9000;     // Safety fallback on slow connections
+
+    const frame = document.getElementById("app-frame");
+    const splash = document.getElementById("splash");
+    let revealed = false;
+
+    function reveal() {
+      if (revealed) return;
+      revealed = true;
+      frame.classList.add("ready");
+      splash.classList.add("hidden");
+    }
+
+    frame.addEventListener("load", () => {
+      setTimeout(reveal, REVEAL_DELAY_MS);
+    }, { once: true });
+
+    setTimeout(reveal, MAX_WAIT_MS);
+  </script>
 </body>
 </html>
