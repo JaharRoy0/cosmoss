@@ -10,6 +10,7 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+      border: 0;
     }
     html, body {
       width: 100%;
@@ -19,14 +20,14 @@
     }
     iframe {
       position: fixed;
-      top: 0;
-      left: 0;
+      top: -1px;
+      left: -1px;
       display: block;
-      width: 100vw;
-      /* Pushes only Streamlit Cloud's bottom watermark bar out of view */
-      height: calc(100dvh + 42px);
-      border: 0;
-      outline: 0;
+      width: calc(100% + 2px);
+      height: calc(100dvh + 45px);
+      border: none !important;
+      outline: none !important;
+      box-shadow: none !important;
       background: #0e1117;
     }
   </style>
@@ -34,6 +35,9 @@
 <body>
   <iframe
     src="https://moviesdownloader-by-jahar.streamlit.app/?embed=true&embed_options=dark_theme"
+    frameborder="0"
+    marginwidth="0"
+    marginheight="0"
     allow="clipboard-write"
     allowfullscreen
   ></iframe>
